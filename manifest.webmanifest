@@ -1,0 +1,18 @@
+{
+  "name": "CaliFit Offline – Calisthenics Trainer",
+  "short_name": "CaliFit",
+  "description": "Offline-ready calisthenics workouts and movement guides.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#11150e",
+  "theme_color": "#101710",
+  "icons": [
+    {
+      "src": "./CaliFit%20Logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
