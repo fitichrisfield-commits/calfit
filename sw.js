@@ -1,4 +1,4 @@
-const CACHE="califit-v3";const ASSETS=["./","./manifest.webmanifest","./CaliFit%20Logo.svg"];
+const CACHE="califit-v4";const ASSETS=["./","./manifest.webmanifest","./CaliFit%20Logo.svg"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("califit-")&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;const u=new URL(e.request.url);if(u.origin!==self.location.origin)return;e.respondWith(caches.match(e.request).then(c=>c||fetch(e.request).then(r=>{if(r.ok){const q=r.clone();caches.open(CACHE).then(x=>x.put(e.request,q))}return r}).catch(()=>caches.match("./"))))});
