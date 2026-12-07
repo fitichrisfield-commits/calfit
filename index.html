@@ -81,6 +81,11 @@ nav{background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:bl
 .guide-caption span:last-child{display:flex;align-items:center;gap:5px;color:#d8e5d4}.guide-caption i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#a9ef42;margin-left:6px}.guide-caption i:first-child{margin-left:0}.guide-caption i:last-child{background:#18b5d6}
 @media(prefers-reduced-motion:reduce){.guide-stage .pose{animation:none!important}.guide-stage .pose-start{opacity:1}.guide-stage .pose-finish{opacity:0}}
 @media(max-width:380px){.guide-caption{font-size:9px;padding:8px 10px}}
+.week-dots i span{display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--mut)}
+.week-dots i.on span{color:var(--acx)}
+.week-dots i.today span{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.guide-stage.nog{display:grid;place-items:center;font-size:64px}
+.sub-note{font-size:12px;margin:-12px 2px 22px}
 </style>
 <meta name="theme-color" content="#101710"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="./CaliFit%20Logo.svg"><link rel="apple-touch-icon" href="./CaliFit%20Logo.svg"></head>
 <body>
@@ -111,13 +116,48 @@ full:{n:"Full Body",ic:"🔥",ex:[
 {t:"r",c:"Lower back stays flat",v:[["Lying leg raises",8],["Hanging knee raises",10],["Hanging leg raises",10]]},
 {t:"s",c:"Breathe steadily",v:[["Mountain climbers",30],["Mountain climbers",40],["L-sit (floor)",20]]}]}
 },ORD=["push","pull","legs","full"];
+var WU=["Arm circles","Leg swings","Jumping jacks","Bodyweight squats"],CD=["Legs","Hips","Chest","Shoulders","Lower back"];
+var DAYN=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],DS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],PT=["Rest","A","B","Walk","C","D","Walk"];
+var PLAN=["rest","A","B","walk","C","D","long"];
+R.rest={n:"Rest day",ic:"😴",kind:"t",sd:"Optional easy walk · 30 min",note:"Rest day. An easy 30-minute walk is optional.",segs:[["Easy walk (optional)",1800]]};
+R.walk={n:"Brisk walk or jog",ic:"🚶",kind:"t",segs:[["Brisk walk or jog",1800]]};
+R.long={n:"Long walk + finisher",ic:"🏃",kind:"t",segs:[["Brisk walk or jog",2400],["Plank / stretch finisher",300,"Hold a plank, rest, then stretch. Repeat for 5 minutes."]]};
+R.A={n:"Workout A · Full body",ic:"🔥",kind:"c",wc:1,cfg:{w:[40,45,45],r:[20,15,15],n:[3,3,4],rr:90},ex:[
+{n:"Squats",c:"Chest up, knees track over toes"},
+{n:"Push-ups",c:"Knees down if needed, body in one line"},
+{n:"Reverse lunges",c:"Alternate legs, torso tall"},
+{n:"Mountain climbers",c:"Hips low, drive knees fast"},
+{n:"Glute bridges",c:"Drive through heels, squeeze at top"},
+{n:"Plank",c:"Squeeze glutes, ribs down"}]};
+R.B={n:"Workout B · Core + cardio",ic:"⚡",kind:"c",wc:1,cfg:{w:[40,45,45],r:[20,15,15],n:[3,3,4],rr:90},ex:[
+{n:"High knees",c:"Knees to hip height, stay light"},
+{n:"Bicycle crunches",c:"Slow twist, elbow to opposite knee"},
+{n:"Leg raises",c:"Lower back stays flat"},
+{n:"Jumping jacks",c:"Steady rhythm, soft landings"},
+{n:"Flutter kicks",c:"Small fast kicks, core tight"},
+{n:"Russian twists",c:"Lean back, rotate from the ribs"},
+{n:"Plank",c:"Squeeze glutes, ribs down"}]};
+R.C={n:"Workout C · Strength",ic:"💪",kind:"s",wc:1,sets:[4,4,4],rest:45,ex:[
+{t:"r",c:"Chest up, knees track over toes",v:[["Squats",15],["Squats",15],["Squats",18]]},
+{t:"r",c:"Body in one line, elbows about 45°",v:[["Push-ups",10],["Push-ups",12],["Push-ups",15]]},
+{t:"r",c:"Hips high, head travels toward the floor",v:[["Pike push-ups",8],["Pike push-ups",10],["Pike push-ups",12]]},
+{t:"r",c:"Shoulders down, elbows straight back",v:[["Tricep dips (chair)",10],["Tricep dips (chair)",12],["Tricep dips (chair)",15]]},
+{t:"r",c:"Drive through heels, squeeze at top",v:[["Glute bridges",20],["Glute bridges",20],["Glute bridges",23]]},
+{t:"s",c:"Squeeze glutes, ribs down",v:[["Plank",45],["Plank",45],["Plank",60]]}]};
+R.D={n:"Workout D · HIIT",ic:"🚀",kind:"c",wc:1,cfg:{w:[30,45,45],r:[30,15,15],n:[4,4,5],rr:120},ex:[
+{n:"Burpees",c:"Move fast but keep clean form"},
+{n:"Squat jumps",c:"Land softly, sink into the next rep"},
+{n:"Skater hops",c:"Leap side to side, stay low"},
+{n:"Mountain climbers",c:"Hips low, drive knees fast"},
+{n:"High knees",c:"Knees to hip height, stay light"}]};
+
 var S={},view="home",P=null,tick=null,AC=null,confirmReset=false;
 try{S=JSON.parse(localStorage.getItem("califit")||"{}")||{}}catch(e){S={}}
 S.level=S.level||0;S.log=S.log||[];
 function save(){try{localStorage.setItem("califit",JSON.stringify(S))}catch(e){}}
 function ds(d){return d.toLocaleDateString("en-CA")}
 function days(){var o={};S.log.forEach(function(l){o[l.d]=(o[l.d]||0)+1});return o}
-function streak(){var o=days(),d=new Date(),n=0;if(!o[ds(d)])d.setDate(d.getDate()-1);while(o[ds(d)]){n++;d.setDate(d.getDate()-1)}return n}
+function streak(){var o=days(),d=new Date(),n=0;if(!o[ds(d)])d.setDate(d.getDate()-1);for(var g=0;g<400;g++){if(o[ds(d)])n++;else if(d.getDay()!==0)break;d.setDate(d.getDate()-1)}return n}
 function nextKey(){var l=S.log[S.log.length-1];return l?ORD[(ORD.indexOf(l.k)+1)%ORD.length]:"push"}
 function beep(f,t){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+t)}catch(e){}}
 function buzz(){try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}
@@ -152,33 +192,53 @@ burpee:[ST,CR,PA,CR],
 climb:[PA,[150,64,135,70,85,82,135,87,135,103,110,86,98,98]],
 hollow:[[38,86,54,92,100,102,44,80,28,72,130,94,156,84],[38,84,54,90,100,102,44,78,28,70,130,92,158,78]],
 lsit:[[86,50,86,62,86,88,88,84,92,103,114,90,142,90],[86,48,86,60,86,86,88,82,92,103,114,86,142,82]]};
-function pat(n){n=n.toLowerCase();var T=[["pike","pike"],["incline","incline"],["row","row"],["dip","dip"],["push","push"],["pull-up|chin-up","pullup"],["hanging","hangraise"],["hang|scapular","hang"],["plank","plank"],["superman|snow","superman"],["lunge|split","lunge"],["squat|pistol","squat"],["bridge","bridge"],["nordic","nordic"],["calf","calf"],["lying leg","legraise"],["burpee","burpee"],["mountain","climb"],["hollow","hollow"],["l-sit","lsit"]];for(var i=0;i<T.length;i++)if(new RegExp(T[i][0]).test(n))return T[i][1];return"push"}
+function pat(n){n=n.toLowerCase();var T=[["pike","pike"],["incline","incline"],["row","row"],["dip","dip"],["push","push"],["pull-up|chin-up","pullup"],["hanging","hangraise"],["hang|scapular","hang"],["plank","plank"],["superman|snow","superman"],["lunge|split","lunge"],["squat|pistol","squat"],["bridge","bridge"],["nordic","nordic"],["calf","calf"],["leg raise","legraise"],["burpee","burpee"],["mountain","climb"],["hollow","hollow"],["l-sit","lsit"]];for(var i=0;i<T.length;i++)if(new RegExp(T[i][0]).test(n))return T[i][1];return""}
 function pad(p){return p.length<18?p.concat(p.slice(10,14)):p}
-function fig(n){FK=pat(n);var img=GUIDE[FK]||GUIDE.push;return '<div class="fgc guide"><div class="guide-stage" role="img" aria-label="Animated ' + n.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;") + ' movement guide, alternating between start and finish positions"><div class="pose pose-start" style="background-image:url(\''+img+'\')"></div><div class="pose pose-finish" style="background-image:url(\''+img+'\')"></div></div><div class="guide-caption"><span>Movement guide</span><span><i></i> Start <i></i> Finish</span></div></div>'}
+function fig(n){FK=pat(n);var img=GUIDE[FK];if(!img)return nog(n);return '<div class="fgc guide"><div class="guide-stage" role="img" aria-label="Animated ' + n.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;") + ' movement guide, alternating between start and finish positions"><div class="pose pose-start" style="background-image:url(\''+img+'\')"></div><div class="pose pose-finish" style="background-image:url(\''+img+'\')"></div></div><div class="guide-caption"><span>Movement guide</span><span><i></i> Start <i></i> Finish</span></div></div>'}
 function draw(p){var g=function(i){return p[i]+","+p[i+1]},q=function(id,s){document.getElementById(id).setAttribute("points",s)};q("ar",g(2)+" "+g(6)+" "+g(8));q("tr",g(2)+" "+g(4));q("l1",g(4)+" "+g(10)+" "+g(12));q("l2",g(4)+" "+g(14)+" "+g(16));var h=document.getElementById("hd");h.setAttribute("cx",p[0]);h.setAttribute("cy",p[1])}
 function anim(k){cancelAnimationFrame(FA);var f=PS[k].map(pad),n=f.length,t0=performance.now();
 function fr(now){if(!document.getElementById("fg"))return;var x=((now-t0)/1300)%n,i=Math.floor(x),u=x-i,e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,a=f[i],b=f[(i+1)%n];draw(a.map(function(v,j){return v+(b[j]-v)*e}));FA=requestAnimationFrame(fr)}
 FA=requestAnimationFrame(fr)}
 function cur(){var e=R[P.k].ex[P.i];return{e:e,n:e.v[S.level][0],g:e.v[S.level][1]}}
 function go(v){view=v;render()}
-function startW(k){beep(1,.01);P={k:k,i:0,s:1,ph:"ready",t:0,sets:0,t0:Date.now()};view="play";
+var PL=["A","B","C","D","rest","walk","long"],TM={run:1,rest:1,wu:1,cd:1,work:1,crest:1,rrest:1,seg:1};
+function NS(k){var r=R[k];return r.sets?r.sets[S.level]:SETS[S.level]}
+function RS(k){return R[k].rest||REST}
+function CF(k){var c=R[k].cfg,l=S.level;return{w:c.w[l],r:c.r[l],n:c.n[l],rr:c.rr}}
+function startW(k){beep(1,.01);var r=R[k];P={k:k,i:0,s:1,r:1,si:0,ph:"ready",t:0,tot:1,sets:0,t0:Date.now(),pz:false};
+if(PL.indexOf(k)>-1&&!S.start){S.start=ds(new Date());save()}
+if(r.wc)P.ph="wuready";else if(r.kind==="t")P.ph="tready";
+view="play";
 try{navigator.wakeLock&&navigator.wakeLock.request("screen").catch(function(){})}catch(e){}
 clearInterval(tick);tick=setInterval(step,1000);render()}
 function endW(){clearInterval(tick);P=null;view="home";render()}
-function after(){P.sets++;var N=SETS[S.level];
-if(P.s<N){P.s++}else{if(P.i>=R[P.k].ex.length-1){finish();return}P.i++;P.s=1}
-P.ph="rest";P.t=REST;P.tot=REST;render()}
+function endMain(){if(R[P.k].wc){P.ph="cdready";render()}else finish()}
+function after(){P.sets++;var N=NS(P.k);if(P.s<N){P.s++}else{if(P.i>=R[P.k].ex.length-1){endMain();return}P.i++;P.s=1}P.ph="rest";P.t=RS(P.k);P.tot=P.t;render()}
+function cnext(){var r=R[P.k],c=CF(P.k);P.sets++;if(P.i>=r.ex.length-1){if(P.r>=c.n){endMain();return}P.ph="rrest";P.t=c.rr}else{P.ph="crest";P.t=c.r}P.tot=P.t;render()}
+function cafter(){var c=CF(P.k);if(P.ph==="rrest"){P.r++;P.i=0}else P.i++;P.ph="work";P.t=c.w;P.tot=c.w;render()}
+function segnext(){P.si++;if(P.si>=R[P.k].segs.length){finish();return}P.ph="tready";render()}
 function finish(){S.log.push({d:ds(new Date()),k:P.k,sets:P.sets,secs:Math.round((Date.now()-P.t0)/1000),lv:S.level});save();P.ph="done";beep(880,.4);buzz();render()}
-function step(){if(!P)return;if(P.ph!=="run"&&P.ph!=="rest")return;P.t--;
+function tdone(){var p=P.ph;if(p==="run")after();else if(p==="rest"||p==="wu"){P.ph="ready";render()}else if(p==="work")cnext();else if(p==="crest"||p==="rrest")cafter();else if(p==="cd")finish();else if(p==="seg")segnext()}
+function step(){if(!P||P.pz||!TM[P.ph])return;P.t--;
 if(P.t>0&&P.t<=3)beep(660,.1);
-if(P.t<=0){buzz();beep(880,.25);if(P.ph==="run")after();else{P.ph="ready";render()}return}
+if(P.t<=0){buzz();beep(880,.25);tdone();return}
 var tm=document.querySelector(".tm:not(.pulse)");if(tm){tm.querySelector(".nm").textContent=fmt(P.t);tm.querySelector(".pg").style.strokeDashoffset=off(P.t-1);if(P.t<=3)tm.classList.add("hot")}else render()}
+function begin(ph,s){P.ph=ph;P.t=s;P.tot=s;P.pz=false;render()}
 function act(a){
 if(a==="done")after();
-else if(a==="hold"){P.ph="run";P.t=cur().g;P.tot=P.t;render()}
-else if(a==="skip"){P.ph="ready";render()}
+else if(a==="hold")begin("run",cur().g);
+else if(a==="skip"){if(P.ph==="crest"||P.ph==="rrest")cafter();else{P.ph="ready";render()}}
 else if(a==="plus"){P.t+=15;P.tot+=15;render()}
 else if(a==="exit")endW();
+else if(a==="cgo")begin("work",CF(P.k).w);
+else if(a==="cnext")cnext();
+else if(a==="wustart")begin("wu",300);
+else if(a==="wuskip"){P.ph="ready";render()}
+else if(a==="cdstart")begin("cd",180);
+else if(a==="cdskip")finish();
+else if(a==="tgo")begin("seg",R[P.k].segs[P.si][1]);
+else if(a==="tskip")segnext();
+else if(a==="pause"){P.pz=!P.pz;render()}
 }
 function render(){
 var a=document.getElementById("app"),nav=document.getElementById("nav");
@@ -187,34 +247,68 @@ Array.prototype.forEach.call(nav.children,function(b){b.className=b.dataset.v===
 a.innerHTML=view==="play"?vPlay():view==="prog"?vProg():vHome();
 if(a.querySelector("#fg"))anim(FK);else cancelAnimationFrame(FA);
 var pg=a.querySelector(".tm:not(.pulse) .pg");if(pg&&P)requestAnimationFrame(function(){requestAnimationFrame(function(){if(P)pg.style.strokeDashoffset=off(P.t-1)})})}
+var NOG={"high knees":"🏃","jumping jacks":"🤸","bicycle":"🚴","flutter":"🦵","russian":"🔄","skater":"⛸️"};
+function nog(n){var l=n.toLowerCase(),e="💪";for(var k in NOG)if(l.indexOf(k)>-1)e=NOG[k];return '<div class="fgc guide"><div class="guide-stage nog" role="img" aria-label="'+n+'"><span>'+e+'</span></div><div class="guide-caption"><span>Movement guide</span><span>Figure coming soon</span></div></div>'}
+function pw(){if(!S.start)return 1;var a=new Date(S.start+"T00:00:00"),b=new Date(ds(new Date())+"T00:00:00");return Math.max(1,Math.floor((b-a)/6048e5)+1)}
+function mins(k){var r=R[k],m;if(r.kind==="t")return Math.round(r.segs.reduce(function(a,x){return a+x[1]},0)/60);if(r.kind==="c"){var c=CF(k);m=(c.n*r.ex.length*(c.w+c.r)+(c.n-1)*c.rr)/60}else m=r.ex.length*NS(k)*1.6;if(r.wc)m+=8;return Math.round(m)}
+function sub(k){var r=R[k];if(r.sd)return r.sd;if(r.kind==="t")return mins(k)+" min";if(r.kind==="c"){var c=CF(k);return r.ex.length+" moves · "+c.n+" rounds · "+c.w+"s on / "+c.r+"s off · ~"+mins(k)+" min"}return r.ex.length+" moves · "+NS(k)+" sets · ~"+mins(k)+" min"}
 function vHome(){
-var o=days(),nx=nextKey(),wk=0,h='<header class="homehead"><div><div class="eyebrow">CALIFIT · OFFLINE READY</div><h1>Train anywhere.</h1><div class="mut">A little stronger, one session at a time.</div></div>'+LOGO+'</header>';
-for(var i=0;i<7;i++){var d=new Date();d.setDate(d.getDate()-i);if(o[ds(d)])wk+=o[ds(d)]}
-var nr=R[nx];
-h+='<section class="hero"><div class="hero-top"><span class="pill"><span class="live-dot"></span> YOUR NEXT SESSION</span><span class="hero-icon">'+nr.ic+'</span></div><h2>'+nr.n+'</h2><p>'+nr.ex.length+' movements <span>·</span> '+SETS[S.level]+' sets <span>·</span> about '+Math.round(nr.ex.length*SETS[S.level]*1.6)+' min</p><button class="btn hero-btn" onclick="startW(\''+nx+'\')">Start workout <span aria-hidden="true">↗</span></button><div class="hero-foot"><span>Suggested from your rotation</span><span>'+LV[S.level]+'</span></div></section>';
-h+='<section class="week-card"><div class="section-row"><div><div class="eyebrow">CONSISTENCY</div><h2>This week</h2></div><div class="streak"><b>'+streak()+'</b><span>day streak 🔥</span></div></div><div class="dots week-dots">';
-for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);var key=ds(d),on=o[key];h+='<i class="'+(on?"on":"")+'" aria-label="'+d.toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"})+(on?", trained":"")+'"><span>'+(on?'✓':'')+'</span>'+"SMTWTFS"[d.getDay()]+'</i>'}
-h+='</div><div class="week-foot"><span>'+wk+' workout'+(wk===1?'':'s')+' in the last 7 days</span><span class="week-link" onclick="go(\'prog\')">View progress <b>›</b></span></div></section>';
+var o=days(),now=new Date(),dow=now.getDay(),tk=PLAN[dow],r=R[tk],dn=!!o[ds(now)],sun=new Date(now),wk=0,sg=pw()<=2?0:pw()<=4?1:2,nd=(dow+1)%7,i;
+sun.setDate(now.getDate()-dow);
+var h='<header class="homehead"><div><div class="eyebrow">CALIFIT · WEEKLY PLAN</div><h1>Train anywhere.</h1><div class="mut">A little stronger, one session at a time.</div></div>'+LOGO+'</header>';
+h+='<section class="hero"><div class="hero-top"><span class="pill"><span class="live-dot"></span> '+(dn?"DONE TODAY ✓":"TODAY · "+DAYN[dow].toUpperCase())+'</span><span class="hero-icon">'+r.ic+'</span></div><h2>'+r.n+'</h2><p>'+sub(tk)+'</p><button class="btn hero-btn" onclick="startW(\''+tk+'\')">'+(dn?"Do it again":tk==="rest"?"Start easy walk":"Start workout")+' <span aria-hidden="true">↗</span></button><div class="hero-foot"><span>'+(dn?"Next: "+DS[nd]+" · "+R[PLAN[nd]].n:"Plan week "+pw())+'</span><span>'+LV[S.level]+'</span></div></section>';
+h+='<section class="week-card"><div class="section-row"><div><div class="eyebrow">THIS WEEK · SUN–SAT</div><h2>Weekly plan</h2></div><div class="streak"><b>'+streak()+'</b><span>day streak 🔥</span></div></div><div class="dots week-dots">';
+for(i=0;i<7;i++){var d=new Date(sun);d.setDate(sun.getDate()+i);var on=o[ds(d)];if(on)wk+=on;h+='<i class="'+(on?"on ":"")+(i===dow?"today":"")+'" aria-label="'+DAYN[i]+", "+R[PLAN[i]].n+(on?", trained":"")+'"><span>'+(on?"✓":PT[i])+'</span>'+"SMTWTFS"[i]+'</i>'}
+h+='</div><div class="week-foot"><span>'+wk+' session'+(wk===1?"":"s")+' this week</span><span class="week-link" onclick="go(\'prog\')">View progress <b>›</b></span></div></section>';
 h+='<div class="section-row level-heading"><div><div class="eyebrow">MAKE IT YOURS</div><h2>Training level</h2></div></div><div class="seg" role="group" aria-label="Training level">';
-LV.forEach(function(l,i){h+='<button aria-pressed="'+(S.level===i)+'" class="'+(S.level===i?"on":"")+'" onclick="S.level='+i+';save();render()">'+l+'</button>'});
-h+='</div><div class="section-row workouts-heading"><div><div class="eyebrow">PICK YOUR FOCUS</div><h2>All workouts</h2></div><span class="mut">'+ORD.length+' sessions</span></div>';
-ORD.forEach(function(k){var r=R[k];h+='<button class="card rt workout-card'+(k===nx?" nx":"")+'" onclick="startW(\''+k+'\')"><div class="ic">'+r.ic+'</div><div class="workout-copy"><b>'+r.n+'</b><span class="mut">'+r.ex.length+' exercises · '+SETS[S.level]+' sets · ~'+Math.round(r.ex.length*SETS[S.level]*1.6)+' min</span></div>'+(k===nx?'<span class="next-tag">NEXT</span>':'')+'<span class="workout-arrow">↗</span></button>'});
+LV.forEach(function(l,j){h+='<button aria-pressed="'+(S.level===j)+'" class="'+(S.level===j?"on":"")+'" onclick="S.level='+j+';save();render()">'+l+'</button>'});
+h+='</div><div class="mut sub-note">Beginner: weeks 1–2 · Intermediate: weeks 3–4 · Advanced: week 5+. You are in plan week '+pw()+', so '+LV[sg]+' fits.</div>';
+h+='<div class="section-row workouts-heading"><div><div class="eyebrow">THE PLAN</div><h2>Week at a glance</h2></div><span class="mut">Tap to start</span></div>';
+for(i=0;i<7;i++){var k=PLAN[i],q=R[k];h+='<button class="card rt workout-card'+(i===dow?" nx":"")+'" onclick="startW(\''+k+'\')"><div class="ic">'+q.ic+'</div><div class="workout-copy"><b>'+DS[i]+' · '+q.n+'</b><span class="mut">'+sub(k)+'</span></div>'+(i===dow?'<span class="next-tag">TODAY</span>':'')+'<span class="workout-arrow">↗</span></button>'}
+h+='<div class="section-row workouts-heading"><div><div class="eyebrow">OPTIONAL</div><h2>Extra sessions</h2></div><span class="mut">'+ORD.length+' sessions</span></div>';
+ORD.forEach(function(k){var q=R[k];h+='<button class="card rt workout-card" onclick="startW(\''+k+'\')"><div class="ic">'+q.ic+'</div><div class="workout-copy"><b>'+q.n+'</b><span class="mut">'+sub(k)+'</span></div><span class="workout-arrow">↗</span></button>'});
 return h}
+function prog(){var r=R[P.k],t,d=P.sets;if(r.kind==="t")return Math.round(P.si/r.segs.length*100);t=r.kind==="c"?CF(P.k).n*r.ex.length:r.ex.length*NS(P.k);return Math.min(100,Math.round(d/t*100))}
+function hd(){return '<div class="row sp"><button class="btn g" style="width:auto;padding:8px 14px" onclick="act(\'exit\')">✕ End</button><span class="mut">'+R[P.k].n+'</span></div><div class="bar"><div style="width:'+prog()+'%"></div></div>'}
+function ul(a){return a.map(function(x){return '<div>• '+x+'</div>'}).join("")}
+function pz(){return '<button class="btn g" onclick="act(\'pause\')">'+(P.pz?"Resume":"Pause")+'</button>'}
+function cue(c){return '<div class="card" style="text-align:left"><span class="mut">Cue · </span>'+c+'</div>'}
 function vPlay(){
-if(P.ph==="done"){var s=Math.round((Date.now()-P.t0)/60000)||1;
-return '<div class="ctr" style="padding-top:50px"><div style="font-size:64px">🏆</div><h1>Workout complete</h1><div class="mut">'+R[P.k].n+' · '+P.sets+' sets · about '+s+' min</div><div class="card" style="margin:28px 0"><b>'+streak()+'-day streak</b><div class="mut">Saved to your progress.</div></div><button class="btn" onclick="act(\'exit\')">Done</button></div>'}
-var c=cur(),N=SETS[S.level],tot=R[P.k].ex.length*N,pr=Math.round((P.sets/tot)*100);
-var h='<div class="row sp"><button class="btn g" style="width:auto;padding:8px 14px" onclick="act(\'exit\')">✕ End</button><span class="mut">'+R[P.k].n+' · '+(P.i+1)+'/'+R[P.k].ex.length+'</span></div><div class="bar"><div style="width:'+pr+'%"></div></div>';
-if(P.ph==="rest"){
-h+=''+ring("rs sm","Recover")+''+fig(c.n)+'<div class="card" style="margin:12px 0"><div class="mut">Next up · set '+P.s+' of '+N+'</div><b style="font-size:20px">'+c.n+'</b><div class="mut">'+c.g+(c.e.t==="s"?" seconds":" reps")+'</div></div><div class="row"><button class="btn g" onclick="act(\'plus\')">+15 s</button><button class="btn" onclick="act(\'skip\')">Skip rest</button></div>';
+var r=R[P.k],p=P.ph,h;
+if(p==="done"){var s=Math.round((Date.now()-P.t0)/60000)||1;
+return '<div class="ctr" style="padding-top:50px"><div style="font-size:64px">🏆</div><h1>'+(r.kind==="t"?"Session complete":"Workout complete")+'</h1><div class="mut">'+r.n+' · '+(r.kind==="t"?"":P.sets+' sets · ')+'about '+s+' min</div><div class="card" style="margin:28px 0"><b>'+streak()+'-day streak</b><div class="mut">Saved to your progress.</div></div><button class="btn" onclick="act(\'exit\')">Done</button></div>'}
+h=hd();
+if(p==="wuready"||p==="wu"){
+h+='<div class="ctr"><div class="mut">Before you start</div><h1 style="font-size:30px;margin:6px 0">Warm up · 5 min</h1>'+(p==="wu"?ring("sm","Warm-up"):ring("sm","minutes","05:00"))+'</div><div class="card" style="text-align:left"><div class="mut" style="margin-bottom:6px">About a minute each</div>'+ul(WU)+'</div>';
+h+=p==="wu"?'<div class="row">'+pz()+'<button class="btn" onclick="act(\'wuskip\')">Skip warm-up</button></div>':'<div class="row"><button class="btn g" onclick="act(\'wuskip\')">Skip</button><button class="btn" onclick="act(\'wustart\')">Start warm-up</button></div>';
 return h}
-h+='<div class="ctr"><div class="mut">Set '+P.s+' of '+N+'</div><h1 style="font-size:30px;margin:6px 0">'+c.n+'</h1>';
+if(p==="cdready"||p==="cd"){
+h+='<div class="ctr"><div class="mut">Great work</div><h1 style="font-size:30px;margin:6px 0">Cooldown · 3 min</h1>'+(p==="cd"?ring("rs sm","Stretch"):ring("rs sm","minutes","03:00"))+'</div><div class="card" style="text-align:left"><div class="mut" style="margin-bottom:6px">Gentle stretch for</div>'+ul(CD)+'</div>';
+h+=p==="cd"?'<div class="row">'+pz()+'<button class="btn" onclick="act(\'cdskip\')">Finish</button></div>':'<div class="row"><button class="btn g" onclick="act(\'cdskip\')">Skip &amp; finish</button><button class="btn" onclick="act(\'cdstart\')">Start cooldown</button></div>';
+return h}
+if(r.kind==="t"){var sg=r.segs[P.si],lb=r.segs.length>1?"Part "+(P.si+1)+" of "+r.segs.length:"Session";
+h+='<div class="ctr"><div class="mut">'+lb+'</div><h1 style="font-size:30px;margin:6px 0">'+sg[0]+'</h1>'+(p==="seg"?ring("sm","remaining"):ring("sm","minutes",fmt(sg[1])))+'</div>';
+var tip=sg[2]||(P.si===0&&r.note)||"";if(tip)h+='<div class="card mut" style="text-align:left">'+tip+'</div>';
+h+=p==="seg"?'<div class="row">'+pz()+'<button class="btn" onclick="act(\'tskip\')">'+(P.si<r.segs.length-1?"Next part":"Finish")+'</button></div>':'<button class="btn" onclick="act(\'tgo\')">Start</button>';
+return h}
+if(r.kind==="c"){var cf=CF(P.k),e=r.ex[P.i],lb2="Round "+P.r+" of "+cf.n+" · Move "+(P.i+1)+" of "+r.ex.length;
+if(p==="crest"||p==="rrest"){var big=p==="rrest",nx=big?r.ex[0]:r.ex[P.i+1];
+h+=ring("rs sm",big?"Round rest":"Rest")+fig(nx.n)+'<div class="card" style="margin:12px 0"><div class="mut">Next up · Round '+(big?P.r+1:P.r)+' of '+cf.n+'</div><b style="font-size:20px">'+nx.n+'</b><div class="mut">'+cf.w+' seconds</div></div><div class="row">'+pz()+'<button class="btn g" onclick="act(\'plus\')">+15 s</button><button class="btn" onclick="act(\'skip\')">Skip rest</button></div>';
+return h}
+h+='<div class="ctr"><div class="mut">'+lb2+'</div><h1 style="font-size:30px;margin:6px 0">'+e.n+'</h1>'+fig(e.n)+(p==="work"?ring("sm","Work"):ring("sm","seconds",cf.w))+cue(e.c)+'</div><div style="height:12px"></div>';
+h+=p==="work"?'<div class="row">'+pz()+'<button class="btn" onclick="act(\'cnext\')">Skip move</button></div>':'<button class="btn" onclick="act(\'cgo\')">Start circuit</button>';
+return h}
+var c=cur(),N=NS(P.k);
+if(p==="rest"){
+h+=ring("rs sm","Recover")+fig(c.n)+'<div class="card" style="margin:12px 0"><div class="mut">Next up · set '+P.s+' of '+N+'</div><b style="font-size:20px">'+c.n+'</b><div class="mut">'+c.g+(c.e.t==="s"?" seconds":" reps")+'</div></div><div class="row"><button class="btn g" onclick="act(\'plus\')">+15 s</button><button class="btn" onclick="act(\'skip\')">Skip rest</button></div>';
+return h}
+h+='<div class="ctr"><div class="mut">Move '+(P.i+1)+' of '+r.ex.length+' · Set '+P.s+' of '+N+'</div><h1 style="font-size:30px;margin:6px 0">'+c.n+'</h1>';
 h+=fig(c.n);
-if(P.ph==="run")h+=ring("sm","Hold");
+if(p==="run")h+=ring("sm","Hold");
 else h+=ring("sm",c.e.t==="s"?"seconds":"reps",c.g);
-h+='<div class="sd">';for(var i=1;i<=N;i++)h+='<i class="'+(i<=P.s?"on":"")+'"></i>';
-h+='</div><div class="card" style="text-align:left"><span class="mut">Cue · </span>'+c.e.c+'</div></div><div style="height:12px"></div>';
-if(P.ph==="run")h+='<button class="btn g" onclick="act(\'done\')">Finish early</button>';
+h+='<div class="sd">';for(var j=1;j<=N;j++)h+='<i class="'+(j<=P.s?"on":"")+'"></i>';
+h+='</div>'+cue(c.e.c)+'</div><div style="height:12px"></div>';
+if(p==="run")h+='<button class="btn g" onclick="act(\'done\')">Finish early</button>';
 else h+='<button class="btn" onclick="act(\''+(c.e.t==="s"?"hold":"done")+'\')">'+(c.e.t==="s"?"Start hold":"Set done ✓")+'</button>';
 return h}
 function vProg(){
@@ -222,7 +316,7 @@ var L=S.log,sets=0,m=0;L.forEach(function(l){sets+=l.sets;m+=l.secs});
 var h='<h1>Progress</h1><div class="card row" style="margin-top:14px"><div class="stat"><b>'+L.length+'</b><span class="mut">workouts</span></div><div class="stat"><b>'+sets+'</b><span class="mut">sets</span></div><div class="stat"><b>'+streak()+'</b><span class="mut">streak</span></div></div>';
 h+='<div class="card row sp"><span class="mut">Total training time</span><b>'+Math.round(m/60)+' min</b></div><h2>History</h2>';
 if(!L.length)h+='<div class="card mut">No workouts yet. Complete one to see it here.</div>';
-L.slice(-12).reverse().forEach(function(l){h+='<div class="card row sp"><div><b>'+R[l.k].ic+' '+R[l.k].n+'</b><div class="mut">'+l.d+' · '+LV[l.lv||0]+'</div></div><span class="mut">'+l.sets+' sets</span></div>'});
+L.slice(-12).reverse().forEach(function(l){h+='<div class="card row sp"><div><b>'+R[l.k].ic+' '+R[l.k].n+'</b><div class="mut">'+l.d+' · '+LV[l.lv||0]+'</div></div><span class="mut">'+(R[l.k].kind==="t"?Math.round(l.secs/60)+' min':l.sets+' sets')+'</span></div>'});
 if(L.length){h+=confirmReset?'<div class="card"><b>Erase all history?</b><div class="row" style="margin-top:10px"><button class="btn g" onclick="confirmReset=false;render()">Cancel</button><button class="btn" onclick="S.log=[];save();confirmReset=false;render()">Erase</button></div></div>':'<button class="btn g" onclick="confirmReset=true;render()">Reset history</button>'}
 return h}
 document.getElementById("nav").onclick=function(e){var b=e.target.closest("button");if(b)go(b.dataset.v)};
